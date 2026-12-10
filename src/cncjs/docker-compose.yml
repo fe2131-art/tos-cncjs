@@ -1,0 +1,208 @@
+version: "3.8"
+
+services:
+  __APP_ID__:
+    # Official CNCjs image
+    # (cncjs/cncjs on Docker Hub,
+    # the CNCjs project's own
+    # image), version-pinned to
+    # the v1.14.2 tag for amd64
+    # and arm64 (verified from
+    # the Docker Hub API; v1.14.2
+    # is the latest stable tag),
+    # not latest. The image is
+    # bundled unmodified. CNCjs
+    # is MIT licensed and the
+    # CNCjs name belongs to its
+    # owner (see the .lang,
+    # disclosed in all 26
+    # languages). It is a CNC
+    # machine controller web
+    # interface (G-code
+    # visualization, job, macro
+    # and machine management for
+    # Grbl, Marlin, Smoothie,
+    # TinyG and g2core
+    # controllers) in one
+    # container on this one port.
+    # No external database is
+    # used: configuration,
+    # sessions and G-code files
+    # live in the TOS data folder
+    # (below). Machine control
+    # needs a serial device
+    # connection, which this
+    # package does not map:
+    # without it the interface,
+    # sign-in and G-code file
+    # management work, but no
+    # machine can be driven
+    # (verified live; disclosed
+    # in all 26 languages).
+    image: cncjs/cncjs:v1.14.2
+    container_name: __APP_ID__
+    restart: unless-stopped
+    user: "0:0"
+    volumes:
+      - /Volume1/DockerAppData/__APP_ID__/data:/data
+    ports:
+      - "18331:8000"
+    environment:
+      - TZ=${TZ:-Asia/Shanghai}
+      - HOME=/data
+    # Web port only (8000 inside
+    # the container; open
+    # http://<NAS>:18331/). The
+    # connection is unencrypted
+    # plain HTTP: use it only on
+    # a trusted LAN and never
+    # expose it to the internet.
+    # Anyone who signs in can
+    # control a connected CNC
+    # machine, so treat the
+    # credentials like machine
+    # keys (see the .lang,
+    # disclosed in all 26
+    # languages).
+    # Authentication: upstream
+    # allows anonymous access
+    # when no user is configured,
+    # so this package never runs
+    # that way. On first start
+    # the entrypoint below
+    # generates a random password
+    # (48 hex chars from
+    # /dev/urandom), stores it in
+    # admin-password.txt in the
+    # app data folder (mode 600)
+    # and creates the single user
+    # "admin" with a bcrypt hash
+    # in the configuration file
+    # .cncrc in the data folder
+    # (mode 600), using the
+    # image's own bcrypt-nodejs
+    # module: anonymous and
+    # wrong-password sign-ins are
+    # rejected (verified live).
+    # The JWT signing secret is
+    # generated randomly by
+    # upstream itself on first
+    # start and stored in .cncrc.
+    # Remote (non-private-IP)
+    # access stays disabled
+    # (allowRemoteAccess false),
+    # update checks and anonymous
+    # usage-data collection are
+    # disabled in the seeded
+    # configuration, and no shell
+    # commands are preconfigured.
+    # No fixed or default
+    # credential is packaged.
+    # Read the password from
+    # admin-password.txt in the
+    # app data folder. Deleting
+    # the data folder deletes the
+    # configuration, G-code files
+    # and credentials; a new
+    # random password is
+    # generated on the next
+    # start.
+    # Privacy: anyone who can
+    # read the app data folder
+    # can read the configuration,
+    # G-code files and the admin
+    # password; protect and back
+    # up the folder (disclosed in
+    # all 26 languages).
+    # Third-party API disclosure:
+    # this package sends no data
+    # to third-party APIs, update
+    # checks and anonymous
+    # usage-data collection are
+    # disabled, and no analytics
+    # or telemetry is sent;
+    # serial connections go only
+    # to a machine the
+    # administrator connects
+    # (disclosed in all 26
+    # languages).
+    # user: "0:0" is DELIBERATE.
+    # The image declares no User
+    # (root is its own default,
+    # and its Node.js runtime
+    # lives under /root) and the
+    # entrypoint must create the
+    # credentials and
+    # configuration in the TOS
+    # data folder, which may be
+    # root-owned; serial device
+    # access for machine control
+    # also conventionally needs
+    # root. This root exemption
+    # is disclosed in the .lang
+    # in all 26 languages and in
+    # the submission Remarks.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        mkdir -p /data/watch
+        node -e '
+        const fs = require("fs");
+        const crypto = require("crypto");
+        const bcrypt = require("/opt/cncjs/node_modules/bcrypt-nodejs");
+        const cfgPath = "/data/.cncrc";
+        let cfg = {};
+        if (fs.existsSync(cfgPath) && fs.statSync(cfgPath).size > 0) {
+          cfg = JSON.parse(fs.readFileSync(cfgPath, "utf8"));
+        }
+        const users = Array.isArray(cfg.users) ? cfg.users : [];
+        const enabled = users.filter(u => u && u.enabled !== false);
+        if (enabled.length === 0) {
+          const pwPath = "/data/admin-password.txt";
+          let pw = "";
+          if (fs.existsSync(pwPath)) {
+            pw = fs.readFileSync(pwPath, "utf8").trim();
+          }
+          if (!pw) {
+            pw = crypto.randomBytes(24).toString("hex");
+            fs.writeFileSync(pwPath, pw + "\n", { mode: 0o600 });
+          }
+          cfg.users = [{
+            id: crypto.randomUUID(),
+            mtime: Date.now(),
+            enabled: true,
+            name: "admin",
+            password: bcrypt.hashSync(pw, bcrypt.genSaltSync())
+          }];
+        }
+        cfg.watchDirectory = "/data/watch";
+        cfg.allowRemoteAccess = false;
+        cfg.state = cfg.state || {};
+        if (cfg.state.checkForUpdates === undefined) cfg.state.checkForUpdates = false;
+        if (cfg.state.allowAnonymousUsageDataCollection === undefined) cfg.state.allowAnonymousUsageDataCollection = false;
+        fs.writeFileSync(cfgPath, JSON.stringify(cfg, null, 2) + "\n", { mode: 0o600 });
+        fs.chmodSync(cfgPath, 0o600);
+        '
+        exec /opt/cncjs/entrypoint --port 8000 --host 0.0.0.0 --config /data/.cncrc --watch-directory /data/watch
+    healthcheck:
+      # HTTP probe of the web
+      # interface root page using
+      # the image's own node (the
+      # image has no curl/wget):
+      # exits 0 only on HTTP 200,
+      # non-zero on connection
+      # failure or another status
+      # (both verified live,
+      # including a wrong port).
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:8000/',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+x-app-meta:
+  web:
+    port: 18331
+    protocol: http
