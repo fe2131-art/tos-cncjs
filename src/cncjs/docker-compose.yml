@@ -42,7 +42,12 @@ services:
     image: cncjs/cncjs:v1.14.2
     container_name: __APP_ID__
     restart: unless-stopped
-    user: "0:0"
+    user: "1000:1000"
+    # Non-root (V1 rectification, 2026-12-14): the entrypoint
+    # only writes to the TOS data folder (/data), which the TOS
+    # installer chowns to UID 1000, and the app listens on
+    # 8000 (>= 1024). No serial device is mapped in this
+    # package, so no root step is needed.
     volumes:
       - /Volume1/DockerAppData/__APP_ID__/data:/data
     ports:
@@ -126,22 +131,14 @@ services:
     # administrator connects
     # (disclosed in all 26
     # languages).
-    # user: "0:0" is DELIBERATE.
-    # The image declares no User
-    # (root is its own default,
-    # and its Node.js runtime
-    # lives under /root) and the
-    # entrypoint must create the
-    # credentials and
-    # configuration in the TOS
-    # data folder, which may be
-    # root-owned; serial device
-    # access for machine control
-    # also conventionally needs
-    # root. This root exemption
-    # is disclosed in the .lang
-    # in all 26 languages and in
-    # the submission Remarks.
+    # user: "1000:1000" — non-root (V1 rectification, 2026-12-14).
+    # The image declares no User (root is its own default),
+    # but the entrypoint only creates credentials and
+    # configuration in the TOS data folder (/data), which the
+    # TOS installer chowns to UID 1000, so a non-root user
+    # can write there. No serial device is mapped in this
+    # package. This non-root run is disclosed in the .lang
+    # in all 26 languages and in the submission Remarks.
     entrypoint:
       - /bin/sh
       - -c
