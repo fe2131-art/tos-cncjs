@@ -1,9 +1,10 @@
 # cncjs for TOS 7 (TerraMaster App Center package)
 
-A TOS 7 Docker application package for cncjs v1.14.2,
+A TOS 7 Docker application package for cncjs v1.14.2-1,
 packaged unmodified from the official upstream Docker image.
 Official site: https://cnc.js.org/
 Help / documentation: https://cnc.js.org/docs/
+Source repository: https://github.com/fe2131-art/tos-cncjs
 Publisher: fe2131-art
 
 ## Package contents
@@ -18,7 +19,7 @@ licence text (`upstream-LICENSE.txt`).
 
 ## Privacy policy
 
-Privacy policy: this package stores all application data only in its TOS data folder on this NAS. The packager collects no personal data, and no data is shared with third parties except as stated in the third-party API disclosure below. Data is retained until the user deletes it in the application or uninstalls with data deletion; users can access, correct and delete their data through the application and the NAS file manager, which is also the deletion channel. Security measures: keep the NAS and this application updated and use it on a trusted network as described above. Licence: packaged unmodified from the official upstream Docker image under the MIT licence; the full licence text is in the public source repository (upstream-LICENSE.txt) and all trademarks belong to their owners. Third-party API disclosure: this package sends no data to third-party APIs; update checks and anonymous usage-data collection are disabled, and serial connections go only to a machine the administrator connects. Root-start exemption: the image declares no User (root is its own default and its Node.js runtime lives under /root) and the entrypoint must create the generated credentials and configuration in the TOS data folder, which may be root-owned; serial device access for machine control also conventionally needs root.
+Privacy policy: this package stores all application data only in its TOS data folder on this NAS. The packager collects no personal data. Retention period: data is retained only until the user deletes it in the application or uninstalls with data deletion; nothing is retained by the packager. User rights: users can access, correct and delete all of their data at any time through the application and the NAS file manager. Deletion channel: delete the data in the application, remove the app data folder in the NAS file manager, or uninstall with data deletion. Third-party sharing: no data is shared with third parties except as stated in the third-party API disclosure below, and the data actually sent at runtime is limited to what that disclosure states. Security measures: keep the NAS and this application updated, protect the NAS account with a strong password, and use the application on a trusted network as described above. Privacy policy URL: https://github.com/fe2131-art/tos-cncjs#privacy-policy Licence: packaged unmodified from the official upstream Docker image under the MIT licence; the full licence text and attribution are in the public source repository https://github.com/fe2131-art/tos-cncjs (upstream-LICENSE.txt) and all trademarks belong to their owners. Third-party API disclosure: in its shipped configuration this package sends no data to third-party APIs; update checks and anonymous usage-data collection are disabled in the seeded configuration (an administrator could re-enable update checks in Settings, which would then query registry.npmjs.org). The web UI loads no external fonts or CDN resources. Serial links go only to an administrator-chosen controller port.
 
 ## Licence
 
@@ -29,4 +30,4 @@ trademarks belong to their owners.
 
 ## Third-party API disclosure
 
-Third-party API disclosure: this package sends no data to third-party APIs; update checks and anonymous usage-data collection are disabled, and serial connections go only to a machine the administrator connects.
+Third-party API disclosure: in its shipped configuration this package sends no data to third-party APIs; update checks and anonymous usage-data collection are disabled in the seeded configuration (an administrator could re-enable update checks in Settings, which would then query registry.npmjs.org). The web UI loads no external fonts or CDN resources. Serial links go only to an administrator-chosen controller port.
