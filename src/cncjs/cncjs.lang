@@ -114,7 +114,7 @@ descript = "CNCjs rulează o interfață web de control al mașinilor CNC (vizua
 [th-th]
 name = "CNCjs"
 auth = "__PUBLISHER__"
-descript = ""
+descript = "CNCjs runs a CNC machine controller web interface (G-code visualization, job and macro management for Grbl, Marlin, Smoothie, TinyG and g2core controllers) in a single container on your TerraMaster NAS at http://<NAS>:18331/, packaged unmodified from the official cncjs/cncjs Docker Hub image (version v1.14.2; CNCjs is MIT licensed and the CNCjs name belongs to its owner). Machine control needs a serial device connection, which this package does not map: without it you can sign in, manage G-code files in the watch folder and use the interface, but cannot drive a machine. Authentication is on: on first start a random password for the user admin is generated and saved as admin-password.txt in the app data folder -- read it there. Anyone signed in can control a connected machine, so use it only on a trusted LAN over unencrypted HTTP and never expose it to the internet. Privacy: configuration, G-code files and the admin password are stored only in the app data folder; anyone who can read it can read them, so protect and back it up, deleting it deletes all data and a new password is generated on the next start. Third-party API disclosure: this package sends no data to third-party APIs, update checks and anonymous usage-data collection are disabled, and no analytics or telemetry is sent; serial connections go only to a machine you connect. First download about 190 MB."
 
 [vi-vn]
 name = "CNCjs"
