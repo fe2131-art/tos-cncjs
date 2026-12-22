@@ -3,7 +3,7 @@
 import gzip, hashlib, io, json, re, tarfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent
-KEY = 'cncjs'; APP_ID = 'cncjs-fe2131art'; VERSION = 'v1.14.2-1'
+KEY = 'cncjs'; APP_ID = 'cncjs-fe2131art'; VERSION = 'v1.14.2-2'
 HOST_PORT = 18331; PUBLISHER = 'fe2131-art'
 HELP_URL = 'https://cnc.js.org/docs/'; OFFICIAL_URL = 'https://cnc.js.org/'
 CATEGORY = 'Utilities'
