@@ -1,6 +1,6 @@
 # cncjs for TOS 7 (TerraMaster App Center package)
 
-A TOS 7 Docker application package for cncjs v1.14.2-1,
+A TOS 7 Docker application package for cncjs v1.14.2-2,
 packaged unmodified from the official upstream Docker image.
 Official site: https://cnc.js.org/
 Help / documentation: https://cnc.js.org/docs/
